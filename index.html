@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Douyin Video Downloader</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+:root{
+  --blue1:#1e40af;
+  --blue2:#2563eb;
+  --blue3:#1d4ed8;
+  --green:#22c55e;
+  --bg:#f8fafc;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  background:#fff;
+  color:#0f172a;
+}
+
+/* ===== HEADER / HERO ===== */
+.hero{
+  background:linear-gradient(135deg,var(--blue1),var(--blue2));
+  padding:90px 20px 70px;
+  text-align:center;
+  color:white;
+}
+
+.hero h1{
+  font-size:34px;
+  margin:0 0 12px;
+}
+
+.hero p{
+  font-size:16px;
+  opacity:.9;
+}
+
+/* ===== INPUT BOX ===== */
+.tool-box{
+  max-width:820px;
+  margin:30px auto 0;
+  background:white;
+  border-radius:14px;
+  padding:20px;
+  box-shadow:0 20px 60px rgba(0,0,0,.15);
+}
+
+.input-row{
+  display:flex;
+  gap:12px;
+}
+
+.input-row input{
+  flex:1;
+  padding:16px;
+  border-radius:10px;
+  border:1px solid #e5e7eb;
+  font-size:15px;
+}
+
+.input-row button{
+  padding:0 26px;
+  border-radius:10px;
+  border:none;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.btn-download{
+  background:var(--green);
+  color:white;
+}
+
+.btn-download:hover{
+  filter:brightness(.95);
+}
+
+.status{
+  margin-top:10px;
+  font-size:13px;
+  color:#475569;
+  display:none;
+}
+
+/* ===== TAGS ===== */
+.tags{
+  margin-top:18px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+}
+
+.tag{
+  background:#eef2ff;
+  color:#1e3a8a;
+  font-size:12px;
+  padding:6px 10px;
+  border-radius:999px;
+}
+
+/* ===== STEPS ===== */
+.steps{
+  background:var(--bg);
+  padding:60px 20px;
+}
+
+.steps-inner{
+  max-width:900px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.step-card{
+  background:white;
+  padding:26px;
+  border-radius:14px;
+  text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+.step-card h3{
+  margin:10px 0 6px;
+  font-size:16px;
+}
+
+.step-card p{
+  font-size:13px;
+  color:#475569;
+}
+
+/* ===== FOOTER ===== */
+footer{
+  padding:24px;
+  text-align:center;
+  font-size:12px;
+  color:#64748b;
+}
+
+/* MOBILE */
+@media(max-width:600px){
+  .input-row{flex-direction:column}
+  .input-row button{height:52px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Douyin Video Downloader</h1>
+  <p>Download video Douyin (Chinese TikTok) tanpa watermark dengan mudah</p>
+
+  <div class="tool-box">
+    <div class="input-row">
+      <input id="videoUrl" placeholder="Paste a video URL">
+      <button class="btn-download" onclick="handleDownload()">Download</button>
+    </div>
+
+    <div class="status" id="status">
+      Mengarahkan ke halaman download…
+    </div>
+
+    <div class="tags">
+      <div class="tag">Video Software</div>
+      <div class="tag">Social Networks</div>
+      <div class="tag">Online Video</div>
+      <div class="tag">Download Manager</div>
+    </div>
+  </div>
+</section>
+
+<!-- STEPS -->
+<section class="steps">
+  <div class="steps-inner">
+    <div class="step-card">
+      <h3>Copy Video Link</h3>
+      <p>Salin link video Douyin yang ingin Anda download.</p>
+    </div>
+    <div class="step-card">
+      <h3>Paste & Download</h3>
+      <p>Tempel link ke kolom di atas lalu klik tombol Download.</p>
+    </div>
+    <div class="step-card">
+      <h3>Save to Device</h3>
+      <p>Pilih format video dan simpan ke perangkat Anda.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Kami tidak menyimpan video atau link apa pun.<br>
+  © 2026 ahdmediasosial.web.id
+</footer>
+
+<script>
+/* ===== SHOPEE LINKS (WEIGHTED) ===== */
+const shopeeLinks=[
+  {url:"https://s.shopee.co.id/10wNmEplMW",w:3},
+  {url:"https://s.shopee.co.id/70DavINVW6",w:2},
+  {url:"https://s.shopee.co.id/7fTHiXKluF",w:1},
+  {url:"https://s.shopee.co.id/4LCpkQytpB",w:2},
+  {url:"https://s.shopee.co.id/9AI5VKfgPF",w:1},
+  {url:"https://s.shopee.co.id/6AeTvrOOSe",w:1}
+];
+
+const downloaders=[
+  "https://snapdouyin.app/?url="
+];
+
+let locked=false;
+
+function pickWeighted(list){
+  const pool=[];
+  list.forEach(i=>{
+    for(let x=0;x<i.w;x++) pool.push(i.url);
+  });
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function handleDownload(){
+  if(locked) return;
+  locked=true;
+
+  const url=document.getElementById("videoUrl").value.trim();
+  if(!url){
+    alert("Masukkan link video terlebih dahulu.");
+    locked=false;
+    return;
+  }
+
+  // buka Shopee (user-driven)
+  window.open(pickWeighted(shopeeLinks),"_blank");
+
+  document.getElementById("status").style.display="block";
+
+  // delay natural
+  const delay=400+Math.random()*500;
+  setTimeout(()=>{
+    window.location.href=
+      downloaders[0]+encodeURIComponent(url);
+  },delay);
+}
+</script>
+
+</body>
+</html>
